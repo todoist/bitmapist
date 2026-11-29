@@ -109,8 +109,7 @@ form.cohort_form {
    page that loads slowly would otherwise paint the whole option list, then
    jump when the control replaces it. */
 .cohort_form.cohort_pending select.cohort-event-select {
-    flex: 0 1 640px;
-    min-width: 280px;
+    box-sizing: border-box;
     width: auto;
     height: 36px;
     overflow: hidden;
@@ -132,6 +131,8 @@ form.cohort_form {
 
 /* With JS, Tom Select turns each into a searchable chip input. Its default
    theme draws glossy blue chips; these rules replace that look. */
+/* Shared with the pending box above, so the two can't drift apart. */
+.cohort_form.cohort_pending select.cohort-event-select,
 .cohort_form .ts-wrapper {
     flex: 0 1 640px;
     min-width: 280px;
@@ -298,13 +299,19 @@ form.cohort_form input[type='submit']:hover {
 
 <form action="${ action_url | h }" method="GET" class="cohort_form">
     <script>
-        (function (form) {
+        (function (script) {
+            // Only while the browser parses this form; a host that injects the
+            // fragment some other way keeps the native pickers until init.
+            var form = script && script.closest('form.cohort_form');
+            if (!form) {
+                return;
+            }
             form.classList.add('cohort_pending');
             // If the init script below never runs, give the native pickers back.
             document.addEventListener('DOMContentLoaded', function () {
                 form.classList.remove('cohort_pending');
             });
-        })(document.currentScript.parentNode);
+        })(document.currentScript);
     </script>
     <dl class="cohort_query">
         <dd>
