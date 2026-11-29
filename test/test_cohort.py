@@ -171,6 +171,16 @@ def test_render_html_form_groups_options():
     assert 'value="active" data-group=""' in select1
 
 
+def test_render_html_form_divider_right_after_a_title_keeps_the_title():
+    html = render_html_form(
+        action_url="/",
+        selections1=["--- Billing", "---", ("Upgraded", "billing:upgraded")],
+    )
+    select1 = _select(html, "select1")
+    assert '<optgroup label="Billing">' in select1
+    assert '<optgroup label="">' not in select1
+
+
 def test_render_html_form_extras_stay_out_of_the_last_section():
     html = render_html_form(
         action_url="/",

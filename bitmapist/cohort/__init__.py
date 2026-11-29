@@ -225,6 +225,8 @@ def _option_groups(selections: Iterable[Selection]) -> list[OptionGroup]:
                     f"separators, got {item!r}"
                 )
             title = item.lstrip("-").strip()
+            if not title and groups[-1][0] is not None and not groups[-1][2]:
+                continue  # a divider right after a separator would hide its title
             section = title or section
             groups.append((title, section, []))
         else:
