@@ -132,11 +132,12 @@ def render_html_form(
 
     :param :action_url The action URL of the <form> element. The form will always to a GET request.
     :param :selections1 A list of selections that the user can filter by, example `[ ('Are Active', 'active'), ]`.
-        A `'---'` string starts a new group; `'--- Title'` names it, which shows a
-        header in the dropdown and makes the title searchable. The same applies to
-        the other `selections*` lists.
+        A `'--- Title'` string starts a section, shown as a header in the dropdown;
+        searching its name (from the start of a word) finds every event in it. A
+        bare `'---'` draws a divider inside the current section. The same applies
+        to the other `selections*` lists.
     :param :selections1b Extra selections offered on the first side, example `[ ('in US', 'country:US'), ]`.
-        Entries not already in `selections1` are appended to its list.
+        Entries not already in `selections1` follow it in a group of their own.
     :param :selections2 A list of selections that the user can filter by, example `[ ('Played song', 'song:play'), ]`
     :param :selections2b Extra selections offered on the second side, example `[ ('Playlist', 'playlist:new'), ]`
     :param :time_group What data should be clustered by, can be `days`, `weeks`, `months`, `years`
