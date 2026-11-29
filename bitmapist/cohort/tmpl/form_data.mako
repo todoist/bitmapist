@@ -457,12 +457,12 @@ form.cohort_form input[type='submit']:hover {
 
 <%def name="render_options(select_name, groups, selected, form_id)">
     <select name="${ select_name }" id="${ form_id }-${ select_name }" class="cohort-event-select" multiple="multiple" required="required" data-placeholder="Add an event&hellip;">
-        %for title, options in groups:
+        %for title, section, options in groups:
             %if title is None:
-                ${ render_option_tags(options, selected, '') }
+                ${ render_option_tags(options, selected, section) }
             %else:
                 <optgroup label="${ title | h }">
-                    ${ render_option_tags(options, selected, title) }
+                    ${ render_option_tags(options, selected, section) }
                 </optgroup>
             %endif
         %endfor
