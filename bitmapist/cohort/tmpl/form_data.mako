@@ -297,7 +297,15 @@ form.cohort_form input[type='submit']:hover {
 </style>
 
 <form action="${ action_url | h }" method="GET" class="cohort_form">
-    <script>document.currentScript.parentNode.classList.add('cohort_pending');</script>
+    <script>
+        (function (form) {
+            form.classList.add('cohort_pending');
+            // If the init script below never runs, give the native pickers back.
+            document.addEventListener('DOMContentLoaded', function () {
+                form.classList.remove('cohort_pending');
+            });
+        })(document.currentScript.parentNode);
+    </script>
     <dl class="cohort_query">
         <dd>
             <label class="cohort_lead" for="${ form_id }-select1">Show me people who</label>
@@ -398,10 +406,11 @@ form.cohort_form input[type='submit']:hover {
     }
     // A select Tom Select can't take over must still be usable natively.
     try {
-        document.querySelectorAll('.cohort_form .cohort-event-select').forEach(function (el) {
+        document.querySelectorAll('.cohort_form select.cohort-event-select').forEach(function (el) {
             // The form fragment may be rendered more than once on a page, so
             // this initializer can run again over selects that are already
             // enhanced. Tom Select throws if re-initialized, so skip those.
+            // (Only <select>s: Tom Select copies their class onto its wrapper.)
             if (el.tomselect) {
                 return;
             }
