@@ -325,7 +325,7 @@ The form and charts use Todoist's design tokens. To match another product, set t
 
 This will render something similar to this:
 
-![bitmapist cohort screenshot](https://raw.githubusercontent.com/todoist/bitmapist/master/static/cohort_screenshot.png "bitmapist cohort screenshot")
+![bitmapist cohort form, Visualize section and table](https://raw.githubusercontent.com/todoist/bitmapist/main/static/cohort_screenshot.png "bitmapist cohort screenshot")
 
 To try the cohort UI locally with made-up data (needs `redis-server` on your `PATH`):
 
@@ -339,6 +339,7 @@ It seeds ~200 days of synthetic events into a throwaway Redis and serves the for
 
 If you want to read more about bitmaps please read following:
 
+- https://www.doist.dev/bitmapist/
 - http://blog.getspool.com/2011/11/29/fast-easy-realtime-metrics-using-redis-bitmaps/
 - http://redis.io/commands/setbit
 - http://en.wikipedia.org/wiki/Bit_array
