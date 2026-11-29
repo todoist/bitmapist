@@ -105,6 +105,31 @@ form.cohort_form {
     border-radius: 6px;
 }
 
+/* Until Tom Select takes over, draw each picker as its empty control. A host
+   page that loads slowly would otherwise paint the whole option list, then
+   jump when the control replaces it. */
+.cohort_form.cohort_pending select.cohort-event-select {
+    flex: 0 1 640px;
+    min-width: 280px;
+    width: auto;
+    height: 36px;
+    overflow: hidden;
+    scrollbar-width: none;
+    background: #fff;
+    color: transparent;
+}
+
+/* Browsers style selected options themselves, so hide their text and
+   highlight explicitly. */
+.cohort_form.cohort_pending select.cohort-event-select optgroup,
+.cohort_form.cohort_pending select.cohort-event-select option {
+    color: transparent;
+}
+
+.cohort_form.cohort_pending select.cohort-event-select option:checked {
+    background: #fff linear-gradient(#fff, #fff);
+}
+
 /* With JS, Tom Select turns each into a searchable chip input. Its default
    theme draws glossy blue chips; these rules replace that look. */
 .cohort_form .ts-wrapper {
@@ -272,6 +297,7 @@ form.cohort_form input[type='submit']:hover {
 </style>
 
 <form action="${ action_url | h }" method="GET" class="cohort_form">
+    <script>document.currentScript.parentNode.classList.add('cohort_pending');</script>
     <dl class="cohort_query">
         <dd>
             <label class="cohort_lead" for="${ form_id }-select1">Show me people who</label>
@@ -358,47 +384,58 @@ form.cohort_form input[type='submit']:hover {
     // Turn the event dropdowns into searchable selects. With hundreds of
     // bitmapist events, scrolling a native <select> is painful; Tom Select
     // adds a type-to-filter search box while still submitting the same value.
+    function ready() {
+        document.querySelectorAll('.cohort_form.cohort_pending').forEach(function (form) {
+            form.classList.remove('cohort_pending');
+        });
+    }
     if (typeof TomSelect === 'undefined') {
         // Library failed to load for some reason; leave the native <select>s
         // in place rather than throwing.
         console.warn('Tom Select unavailable; cohort event dropdowns not enhanced.');
+        ready();
         return;
     }
-    document.querySelectorAll('.cohort_form .cohort-event-select').forEach(function (el) {
-        // The form fragment may be rendered more than once on a page, so
-        // this initializer can run again over selects that are already
-        // enhanced. Tom Select throws if re-initialized, so skip those.
-        if (el.tomselect) {
-            return;
-        }
-        new TomSelect(el, {
-            maxOptions: null,           // never truncate the filtered list
-            maxItems: null,             // AND as many events as needed
-            hideSelected: true,
-            closeAfterSelect: true,
-            lockOptgroupOrder: true,    // groups stay in the caller's order while searching
-            searchField: ['text', 'value', 'group'],
-            // A host's own Tom Select build may not include this plugin.
-            plugins: TomSelect.plugins && TomSelect.plugins.remove_button
-                ? {remove_button: {title: 'Remove'}}
-                : {},
-            render: {
-                option: function (data, escape) {
-                    return '<div class="cohort_option"><span>' + escape(data.text) +
-                        '</span><code>' + escape(data.value) + '</code></div>';
-                },
-                item: function (data, escape) {
-                    return '<div title="' + escape(data.value) + '">' + escape(data.text) + '</div>';
-                },
-                optgroup_header: function (data, escape) {
-                    if (!data.label) {
-                        return '<div class="optgroup-header cohort_divider"></div>';
-                    }
-                    return '<div class="optgroup-header">' + escape(data.label) + '</div>';
-                }
+    // A select Tom Select can't take over must still be usable natively.
+    try {
+        document.querySelectorAll('.cohort_form .cohort-event-select').forEach(function (el) {
+            // The form fragment may be rendered more than once on a page, so
+            // this initializer can run again over selects that are already
+            // enhanced. Tom Select throws if re-initialized, so skip those.
+            if (el.tomselect) {
+                return;
             }
+            new TomSelect(el, {
+                maxOptions: null,           // never truncate the filtered list
+                maxItems: null,             // AND as many events as needed
+                hideSelected: true,
+                closeAfterSelect: true,
+                lockOptgroupOrder: true,    // groups stay in the caller's order while searching
+                searchField: ['text', 'value', 'group'],
+                // A host's own Tom Select build may not include this plugin.
+                plugins: TomSelect.plugins && TomSelect.plugins.remove_button
+                    ? {remove_button: {title: 'Remove'}}
+                    : {},
+                render: {
+                    option: function (data, escape) {
+                        return '<div class="cohort_option"><span>' + escape(data.text) +
+                            '</span><code>' + escape(data.value) + '</code></div>';
+                    },
+                    item: function (data, escape) {
+                        return '<div title="' + escape(data.value) + '">' + escape(data.text) + '</div>';
+                    },
+                    optgroup_header: function (data, escape) {
+                        if (!data.label) {
+                            return '<div class="optgroup-header cohort_divider"></div>';
+                        }
+                        return '<div class="optgroup-header">' + escape(data.label) + '</div>';
+                    }
+                }
+            });
         });
-    });
+    } finally {
+        ready();
+    }
 })();
 </script>
 
