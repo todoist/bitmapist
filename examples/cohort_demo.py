@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import atexit
 import bisect
+import os
 import random
 import shutil
 import signal
@@ -40,7 +41,14 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any
 from urllib.parse import parse_qs, urlencode, urlparse
 
-from bitmapist import DayEvents, MonthEvents, WeekEvents, get_redis, setup_redis
+from bitmapist import (
+    DayEvents,
+    MonthEvents,
+    WeekEvents,
+    get_event_names,
+    get_redis,
+    setup_redis,
+)
 from bitmapist.cohort import (
     get_dates_data,
     render_csv_data,
@@ -584,7 +592,10 @@ def free_port() -> int:
 
 
 def start_redis() -> int:
-    binary = shutil.which("redis-server")
+    # Same override the test suite honours.
+    binary = os.environ.get("BITMAPIST_REDIS_SERVER_PATH") or shutil.which(
+        "redis-server"
+    )
     if not binary:
         sys.exit(
             "redis-server not found. Install it (`brew install redis`), or start one with "
@@ -776,13 +787,15 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.no_seed and args.redis_port is None:
         parser.error("--no-seed needs --redis-port")
+    if args.days < 1 or args.signups < 1:
+        parser.error("--days and --signups must be at least 1")
     # Exit normally on `kill`, so atexit stops the throwaway Redis too.
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
     redis_port = args.redis_port or start_redis()
     setup_redis(SYSTEM, "127.0.0.1", redis_port)
     if not args.no_seed:
         # Seeding SETs whole bitmaps, which would replace real data.
-        if args.redis_port and next(get_redis(SYSTEM).scan_iter("trackist_*"), None):
+        if args.redis_port and get_event_names(SYSTEM):
             parser.error(
                 f"Redis on port {redis_port} already has bitmapist keys and seeding "
                 "would overwrite them. Point --redis-port at an empty Redis, or pass "
