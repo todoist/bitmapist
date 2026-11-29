@@ -337,6 +337,12 @@ uv run python examples/cohort_demo.py
 
 It seeds ~200 days of synthetic events into a throwaway Redis and serves the form and results at http://127.0.0.1:8099/.
 
+### Upgrading to 4.0
+
+- Python 3.11 or newer.
+- The form's event pickers are multi-selects, so they submit repeated `select1` and `select2` parameters (`select1=a&select1=b`). Read them as lists (e.g. `request.args.getlist("select1")`, or a `list[str]` query parameter) and pass the lists on to `get_dates_data` and `render_html_form`. A handler that reads a single value keeps only one of the events.
+- `render_html_form` now escapes labels, event names, group titles and `action_url`. Stop escaping them yourself, or they'll show up escaped twice.
+
 ## References
 
 If you want to read more about bitmaps please read following:
