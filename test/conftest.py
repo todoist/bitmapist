@@ -323,7 +323,7 @@ def start_backend_server(command):
         stderr=devnull,
         close_fds=True,
     )
-    atexit.register(lambda: proc.terminate())
+    atexit.register(proc.terminate)
     return proc
 
 
