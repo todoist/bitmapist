@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Doist Ltd. and contributors
+# SPDX-License-Identifier: BSD-3-Clause
+
 """Run the cohort UI locally against synthetic data.
 
     uv run python examples/cohort_demo.py
