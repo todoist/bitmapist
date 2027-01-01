@@ -3,7 +3,7 @@
 
 services:
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     ports:
       - "${BITMAPIST_REDIS_PORT:-6399}:6379"
     command: redis-server --port 6379
